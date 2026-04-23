@@ -1,0 +1,18 @@
+{
+  "name": "Finanças Pro",
+  "short_name": "Finanças Pro",
+  "description": "Painel financeiro pessoal com visual moderno, acesso protegido e suporte local ou em nuvem.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fcfef5",
+  "theme_color": "#d6e6c3",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

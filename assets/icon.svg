@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Finanças Pro">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9ab488"/>
+      <stop offset="100%" stop-color="#607156"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="#fcfef5"/>
+  <rect x="18" y="18" width="92" height="92" rx="26" fill="url(#g)"/>
+  <path d="M38 47h52a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V53a6 6 0 0 1 6-6Zm8 14a7 7 0 1 0 0 14h36a7 7 0 1 0 0-14H46Z" fill="#fcfef5"/>
+</svg>
