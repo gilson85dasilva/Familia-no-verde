@@ -56,7 +56,7 @@
                     </div>
                     <div class="metric-chip rounded-[1.5rem] p-4">
                         <p class="text-[10px] uppercase tracking-[0.24em] text-lime-50/65">Acesso</p>
-                        <strong class="mt-2 block font-outfit text-lg">PIN protegido</strong>
+                        <strong class="mt-2 block font-outfit text-lg">Acesso seguro</strong>
                     </div>
                 </div>
             </section>
@@ -95,7 +95,7 @@
                     Acesso seguro
                 </span>
                 <h1 class="mt-8 max-w-xl font-outfit text-4xl font-bold leading-tight md:text-5xl">Seu painel financeiro pronto para acompanhar saldo e movimentações.</h1>
-                <p class="mt-5 max-w-lg text-sm text-lime-50/80 md:text-base">Entre com seu PIN para continuar. O layout foi pensado para leitura rápida e uso confortável em desktop e mobile.</p>
+                <p class="mt-5 max-w-lg text-sm text-lime-50/80 md:text-base">Entre com seu email e senha para continuar. O layout foi pensado para leitura rápida e uso confortável em desktop e mobile.</p>
             </section>
             <div class="glass-card w-full max-w-sm rounded-[2.5rem] p-10 text-center">
                 <div class="brand-gradient mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-white">
@@ -180,6 +180,7 @@
                     <div class="glass-card rounded-[2rem] p-6">
                         <h3 class="mb-4 flex items-center gap-2 text-sm font-bold"><i data-lucide="plus" class="h-4 w-4"></i>Novo registro</h3>
                         <form id="financeForm" class="space-y-4">
+                            <input type="hidden" id="editingTransactionId">
                             <input type="text" id="desc" placeholder="Descrição" class="field text-sm" required>
                             <div class="grid grid-cols-2 gap-3">
                                 <input type="number" id="amount" step="0.01" min="0.01" placeholder="Valor" class="field text-sm" required>
@@ -188,24 +189,148 @@
                                     <option value="expense">Despesa</option>
                                 </select>
                             </div>
-                            <button type="submit" class="primary-btn w-full rounded-xl py-3 font-bold text-white transition-all">Registrar</button>
+                            <select id="category" class="field text-sm">
+                                <option value="salario">Salário</option>
+                                <option value="freelance">Freelance</option>
+                                <option value="investimento">Investimento</option>
+                                <option value="alimentacao">Alimentação</option>
+                                <option value="moradia">Moradia</option>
+                                <option value="transporte">Transporte</option>
+                                <option value="lazer">Lazer</option>
+                                <option value="saude">Saúde</option>
+                                <option value="educacao">Educação</option>
+                                <option value="outros">Outros</option>
+                            </select>
+                            <input type="date" id="transactionDate" class="field text-sm">
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <button type="submit" id="submitButton" class="primary-btn w-full rounded-xl py-3 font-bold text-white transition-all">Registrar</button>
+                                <button type="button" id="cancelEditButton" class="hidden w-full rounded-xl border border-[rgba(25,94,99,0.12)] bg-white/45 py-3 text-sm font-semibold text-[var(--text-main)] transition-all hover:bg-white/70">Cancelar edição</button>
+                            </div>
                         </form>
                     </div>
                 </div>
 
                 <div class="md:col-span-8">
+                    <div class="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
+                        <section class="glass-card rounded-[2rem] p-6">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <h3 class="font-outfit text-lg font-bold">Resumo mensal</h3>
+                                    <p class="mt-1 text-sm muted-label">Entradas e saídas do mês selecionado.</p>
+                                </div>
+                                <span id="chartMonthLabel" class="section-badge">Mês atual</span>
+                            </div>
+                            <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[220px,1fr]">
+                                <div class="chart-donut-shell">
+                                    <div id="monthlyDonut" class="chart-donut">
+                                        <div class="chart-donut-core">
+                                            <span class="chart-donut-label">Saldo</span>
+                                            <strong id="monthlyNet" class="chart-donut-value">R$ 0,00</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="soft-card rounded-[1.3rem] p-4 metric-surface">
+                                            <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Receitas</p>
+                                            <strong id="monthlyIncome" class="income-text mt-2 block font-outfit text-lg">R$ 0,00</strong>
+                                        </div>
+                                        <div class="soft-card rounded-[1.3rem] p-4 metric-surface">
+                                            <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Despesas</p>
+                                            <strong id="monthlyExpense" class="expense-text mt-2 block font-outfit text-lg">R$ 0,00</strong>
+                                        </div>
+                                    </div>
+                                    <div class="chart-card">
+                                        <div class="chart-legend">
+                                            <span class="chart-legend-item">
+                                                <span class="chart-legend-dot income-dot"></span>
+                                                Receitas
+                                            </span>
+                                            <span class="chart-legend-item">
+                                                <span class="chart-legend-dot expense-dot"></span>
+                                                Despesas
+                                            </span>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="chart-track">
+                                                <div id="incomeBar" class="chart-bar income-bar"></div>
+                                                <div id="expenseBar" class="chart-bar expense-bar"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <div class="chart-card">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <h4 class="font-outfit text-sm font-bold">Categorias do mês</h4>
+                                        <span class="text-[11px] muted-label">Top despesas</span>
+                                    </div>
+                                    <div id="categoryChart" class="mt-4 space-y-3"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="glass-card rounded-[2rem] p-6">
+                            <div>
+                                <h3 class="font-outfit text-lg font-bold">Metas por categoria</h3>
+                                <p class="mt-1 text-sm muted-label">Defina limites mensais para suas despesas.</p>
+                            </div>
+                            <form id="goalForm" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <select id="goalCategory" class="field text-sm">
+                                    <option value="alimentacao">Alimentação</option>
+                                    <option value="moradia">Moradia</option>
+                                    <option value="transporte">Transporte</option>
+                                    <option value="lazer">Lazer</option>
+                                    <option value="saude">Saúde</option>
+                                    <option value="educacao">Educação</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                                <input type="number" id="goalAmount" min="0" step="0.01" placeholder="Meta mensal" class="field text-sm">
+                                <button type="submit" class="primary-btn rounded-xl px-4 py-3 text-sm font-bold text-white transition-all">Salvar meta</button>
+                            </form>
+                            <div id="goalsList" class="mt-5 space-y-3"></div>
+                        </section>
+                    </div>
+
                     <div class="glass-card min-h-[400px] rounded-[2rem] p-8">
                         <div class="history-header mb-6 flex items-center justify-between">
-                            <h3 class="flex items-center gap-2 font-outfit font-bold">Histórico</h3>
+                            <div>
+                                <h3 class="flex items-center gap-2 font-outfit font-bold">Histórico</h3>
+                                <p id="historySummary" class="mt-1 text-xs muted-label">Resumo do período atual</p>
+                            </div>
                             <button onclick="clearCurrentAccount()" class="text-[10px] font-bold uppercase tracking-tighter text-[color:var(--danger)] transition-colors hover:opacity-80">Limpar conta</button>
+                        </div>
+                        <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <input type="search" id="searchInput" placeholder="Buscar por descrição" class="field text-sm">
+                            <select id="filterCategory" class="field text-sm">
+                                <option value="all">Todas as categorias</option>
+                                <option value="salario">Salário</option>
+                                <option value="freelance">Freelance</option>
+                                <option value="investimento">Investimento</option>
+                                <option value="alimentacao">Alimentação</option>
+                                <option value="moradia">Moradia</option>
+                                <option value="transporte">Transporte</option>
+                                <option value="lazer">Lazer</option>
+                                <option value="saude">Saúde</option>
+                                <option value="educacao">Educação</option>
+                                <option value="outros">Outros</option>
+                            </select>
+                            <input type="month" id="filterMonth" class="field text-sm">
+                            <select id="filterType" class="field text-sm">
+                                <option value="all">Todos os tipos</option>
+                                <option value="income">Somente receitas</option>
+                                <option value="expense">Somente despesas</option>
+                            </select>
+                            <button type="button" id="clearFiltersButton" class="w-full rounded-xl border border-[rgba(25,94,99,0.12)] bg-white/45 px-4 py-3 text-sm font-semibold text-[var(--text-main)] transition-all hover:bg-white/70 lg:col-span-4">Limpar filtros</button>
                         </div>
                         <div id="transactionList" class="max-h-[500px] space-y-4 overflow-y-auto pr-2"></div>
                         <div id="emptyState" class="hidden py-20 text-center">
                             <div class="brand-gradient mx-auto flex h-16 w-16 items-center justify-center rounded-3xl text-white">
                                 <i data-lucide="receipt" class="h-7 w-7"></i>
                             </div>
-                            <p class="mt-5 text-base font-semibold">Nenhum registro ainda.</p>
-                            <p class="mt-2 text-sm muted-label">Adicione sua primeira movimentação para começar a acompanhar o saldo.</p>
+                            <p id="emptyStateTitle" class="mt-5 text-base font-semibold">Nenhum registro ainda.</p>
+                            <p id="emptyStateText" class="mt-2 text-sm muted-label">Adicione sua primeira movimentação para começar a acompanhar o saldo.</p>
                         </div>
                     </div>
                 </div>

@@ -23,6 +23,15 @@ let unsubscribeSync = null;
 const defaultState = {
     userName: "Usuário",
     userEmail: "",
+    goals: {
+        alimentacao: 0,
+        moradia: 0,
+        transporte: 0,
+        lazer: 0,
+        saude: 0,
+        educacao: 0,
+        outros: 0
+    },
     accounts: {
         conta1: { name: "Principal", transactions: [] },
         conta2: { name: "Reserva", transactions: [] }
@@ -39,6 +48,64 @@ function cloneDefaultState() {
     return structuredClone(defaultState);
 }
 
+function getStorageKey() {
+    const userId = auth?.currentUser?.uid || "guest";
+    return `${STORAGE_KEY}-${userId}`;
+}
+
+function getCategoryLabel(category) {
+    const labels = {
+        salario: "Salário",
+        freelance: "Freelance",
+        investimento: "Investimento",
+        alimentacao: "Alimentação",
+        moradia: "Moradia",
+        transporte: "Transporte",
+        lazer: "Lazer",
+        saude: "Saúde",
+        educacao: "Educação",
+        outros: "Outros"
+    };
+
+    return labels[category] || "Outros";
+}
+
+function getMonthLabel(monthValue) {
+    const reference = monthValue || getTodayInputValue().slice(0, 7);
+    const [year, month] = reference.split("-");
+    const date = new Date(Number(year), Number(month) - 1, 1);
+    return date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+}
+
+function getMonthlyTransactions(transactions) {
+    const monthValue = document.getElementById("filterMonth")?.value || getTodayInputValue().slice(0, 7);
+    return transactions.filter((transaction) => transaction.date.startsWith(monthValue));
+}
+
+function getTodayInputValue() {
+    return new Date().toISOString().slice(0, 10);
+}
+
+function toInputDateValue(value) {
+    if (!value) return getTodayInputValue();
+    const isoDateMatch = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    if (isoDateMatch) return value;
+
+    const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+    if (brMatch) {
+        const [, day, month, year] = brMatch;
+        return `${year}-${month}-${day}`;
+    }
+
+    return getTodayInputValue();
+}
+
+function formatDisplayDate(value) {
+    const normalized = toInputDateValue(value);
+    const [year, month, day] = normalized.split("-");
+    return `${day}/${month}/${year}`;
+}
+
 function normalizeTransactions(transactions) {
     if (!Array.isArray(transactions)) return [];
 
@@ -48,7 +115,8 @@ function normalizeTransactions(transactions) {
             desc: transaction.desc || "Sem descrição",
             amount: Number(transaction.amount || 0),
             type: transaction.type === "income" ? "income" : "expense",
-            date: transaction.date || new Date().toLocaleDateString("pt-BR")
+            category: transaction.category || "outros",
+            date: toInputDateValue(transaction.date)
         }))
         .filter((transaction) => Number.isFinite(transaction.amount) && transaction.amount > 0);
 }
@@ -59,6 +127,10 @@ function normalizeDataShape(data) {
 
     normalized.userName = source.userName || defaultState.userName;
     normalized.userEmail = source.userEmail || defaultState.userEmail;
+    normalized.goals = {
+        ...defaultState.goals,
+        ...(source.goals && typeof source.goals === "object" ? source.goals : {})
+    };
     normalized.accounts.conta1 = {
         name: source.accounts?.conta1?.name || defaultState.accounts.conta1.name,
         transactions: normalizeTransactions(source.accounts?.conta1?.transactions)
@@ -99,6 +171,30 @@ function showToast(message) {
     showToast.timeoutId = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
+function setFormMode(isEditing) {
+    const submitButton = document.getElementById("submitButton");
+    const cancelButton = document.getElementById("cancelEditButton");
+
+    if (submitButton) {
+        submitButton.textContent = isEditing ? "Salvar alterações" : "Registrar";
+    }
+
+    if (cancelButton) {
+        cancelButton.classList.toggle("hidden", !isEditing);
+    }
+}
+
+function resetTransactionForm() {
+    const financeForm = document.getElementById("financeForm");
+    financeForm?.reset();
+    const editingField = document.getElementById("editingTransactionId");
+    const transactionDate = document.getElementById("transactionDate");
+
+    if (editingField) editingField.value = "";
+    if (transactionDate) transactionDate.value = getTodayInputValue();
+    setFormMode(false);
+}
+
 function refreshIcons() {
     if (window.lucide) {
         lucide.createIcons();
@@ -112,7 +208,7 @@ function showScreen(id) {
 }
 
 async function saveToLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState.data));
+    localStorage.setItem(getStorageKey(), JSON.stringify(window.appState.data));
 }
 
 async function saveToCloud() {
@@ -127,7 +223,7 @@ async function saveToCloud() {
 window.saveToCloud = saveToCloud;
 
 async function loadFromLocal() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getStorageKey());
     if (!raw) return false;
 
     try {
@@ -343,27 +439,277 @@ function formatBRL(value) {
     return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function createTextElement(tagName, className, text) {
+    const element = document.createElement(tagName);
+    if (className) {
+        element.className = className;
+    }
+    element.textContent = text;
+    return element;
+}
+
 function renderTransactionItem(transaction) {
     const item = document.createElement("div");
     item.className = "transaction-item group flex items-center justify-between rounded-2xl p-4 transition-all";
-    item.innerHTML = `
-        <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-full ${transaction.type === "income" ? "income-icon" : "expense-icon"}">
-                <i data-lucide="${transaction.type === "income" ? "arrow-up-right" : "arrow-down-right"}" class="h-4 w-4"></i>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-[var(--text-main)]">${transaction.desc}</p>
-                <p class="text-[9px] font-medium uppercase text-[var(--text-soft)]">${transaction.date}</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-4">
-            <p class="text-sm font-bold ${transaction.type === "income" ? "income-text" : "expense-text"}">${formatBRL(transaction.amount)}</p>
-            <button onclick="deleteTx(${transaction.id})" class="icon-btn opacity-0 transition-all group-hover:opacity-100">
-                <i data-lucide="x" class="h-4 w-4"></i>
-            </button>
-        </div>
-    `;
+
+    const left = document.createElement("div");
+    left.className = "flex items-center gap-3";
+
+    const iconWrapper = document.createElement("div");
+    iconWrapper.className = `flex h-8 w-8 items-center justify-center rounded-full ${transaction.type === "income" ? "income-icon" : "expense-icon"}`;
+
+    const icon = document.createElement("i");
+    icon.setAttribute("data-lucide", transaction.type === "income" ? "arrow-up-right" : "arrow-down-right");
+    icon.className = "h-4 w-4";
+    iconWrapper.appendChild(icon);
+
+    const info = document.createElement("div");
+    info.appendChild(createTextElement("p", "text-xs font-bold text-[var(--text-main)]", transaction.desc));
+    info.appendChild(createTextElement("p", "text-[9px] font-medium uppercase text-[var(--text-soft)]", `${formatDisplayDate(transaction.date)} • ${getCategoryLabel(transaction.category)}`));
+
+    left.appendChild(iconWrapper);
+    left.appendChild(info);
+
+    const right = document.createElement("div");
+    right.className = "flex items-center gap-4";
+    right.appendChild(createTextElement("p", `text-sm font-bold ${transaction.type === "income" ? "income-text" : "expense-text"}`, formatBRL(transaction.amount)));
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "icon-btn transaction-action-btn transition-all";
+    editButton.setAttribute("aria-label", "Editar transação");
+    editButton.addEventListener("click", () => window.editTx(transaction.id));
+
+    const editIcon = document.createElement("i");
+    editIcon.setAttribute("data-lucide", "pencil");
+    editIcon.className = "h-4 w-4";
+    editButton.appendChild(editIcon);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "icon-btn transaction-action-btn transition-all";
+    button.setAttribute("aria-label", "Excluir transação");
+    button.addEventListener("click", () => window.deleteTx(transaction.id));
+
+    const deleteIcon = document.createElement("i");
+    deleteIcon.setAttribute("data-lucide", "x");
+    deleteIcon.className = "h-4 w-4";
+    button.appendChild(deleteIcon);
+
+    right.appendChild(editButton);
+    right.appendChild(button);
+    item.appendChild(left);
+    item.appendChild(right);
+
     return item;
+}
+
+function getFilteredTransactions(transactions) {
+    const searchValue = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
+    const categoryValue = document.getElementById("filterCategory")?.value || "all";
+    const monthValue = document.getElementById("filterMonth")?.value || "";
+    const typeValue = document.getElementById("filterType")?.value || "all";
+
+    return transactions.filter((transaction) => {
+        const matchesSearch = !searchValue || transaction.desc.toLowerCase().includes(searchValue);
+        const matchesCategory = categoryValue === "all" || transaction.category === categoryValue;
+        const matchesMonth = !monthValue || transaction.date.startsWith(monthValue);
+        const matchesType = typeValue === "all" || transaction.type === typeValue;
+        return matchesSearch && matchesCategory && matchesMonth && matchesType;
+    });
+}
+
+function buildHistorySummary(transactions) {
+    if (transactions.length === 0) {
+        return "Nenhum lançamento encontrado para os filtros atuais.";
+    }
+
+    let income = 0;
+    let expense = 0;
+
+    transactions.forEach((transaction) => {
+        if (transaction.type === "income") {
+            income += transaction.amount;
+        } else {
+            expense += transaction.amount;
+        }
+    });
+
+    const balance = income - expense;
+    return `${transactions.length} lançamento(s) • Entradas ${formatBRL(income)} • Saídas ${formatBRL(expense)} • Saldo ${formatBRL(balance)}`;
+}
+
+function buildCategoryChartItem(category, amount, maxAmount) {
+    const item = document.createElement("div");
+    item.className = "category-chart-item";
+
+    const header = document.createElement("div");
+    header.className = "flex items-center justify-between gap-3";
+    header.appendChild(createTextElement("span", "text-sm font-semibold", getCategoryLabel(category)));
+    header.appendChild(createTextElement("span", "text-xs muted-label", formatBRL(amount)));
+
+    const track = document.createElement("div");
+    track.className = "category-chart-track";
+
+    const bar = document.createElement("div");
+    bar.className = "category-chart-bar";
+    bar.style.width = `${(amount / Math.max(maxAmount, 1)) * 100}%`;
+    track.appendChild(bar);
+
+    item.appendChild(header);
+    item.appendChild(track);
+    return item;
+}
+
+function updateCategoryChart(monthlyTransactions) {
+    const categoryChart = document.getElementById("categoryChart");
+    if (!categoryChart) return;
+
+    const expenseTotals = monthlyTransactions
+        .filter((transaction) => transaction.type === "expense")
+        .reduce((accumulator, transaction) => {
+            accumulator[transaction.category] = (accumulator[transaction.category] || 0) + transaction.amount;
+            return accumulator;
+        }, {});
+
+    const topCategories = Object.entries(expenseTotals)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+    categoryChart.innerHTML = "";
+
+    if (topCategories.length === 0) {
+        categoryChart.appendChild(createTextElement("p", "text-sm muted-label", "Sem despesas no mês para gerar gráfico por categoria."));
+        return;
+    }
+
+    const maxAmount = topCategories[0][1];
+    topCategories.forEach(([category, amount]) => {
+        categoryChart.appendChild(buildCategoryChartItem(category, amount, maxAmount));
+    });
+}
+
+function updateChart(monthlyTransactions) {
+    const monthValue = document.getElementById("filterMonth")?.value || getTodayInputValue().slice(0, 7);
+    const chartMonthLabel = document.getElementById("chartMonthLabel");
+    const monthlyIncome = document.getElementById("monthlyIncome");
+    const monthlyExpense = document.getElementById("monthlyExpense");
+    const monthlyNet = document.getElementById("monthlyNet");
+    const monthlyDonut = document.getElementById("monthlyDonut");
+    const incomeBar = document.getElementById("incomeBar");
+    const expenseBar = document.getElementById("expenseBar");
+
+    let income = 0;
+    let expense = 0;
+
+    monthlyTransactions.forEach((transaction) => {
+        if (transaction.type === "income") {
+            income += transaction.amount;
+        } else {
+            expense += transaction.amount;
+        }
+    });
+
+    const maxValue = Math.max(income, expense, 1);
+    const total = Math.max(income + expense, 1);
+    const incomeAngle = `${(income / total) * 360}deg`;
+    const net = income - expense;
+
+    if (chartMonthLabel) chartMonthLabel.textContent = getMonthLabel(monthValue);
+    if (monthlyIncome) monthlyIncome.textContent = formatBRL(income);
+    if (monthlyExpense) monthlyExpense.textContent = formatBRL(expense);
+    if (monthlyNet) monthlyNet.textContent = formatBRL(net);
+    if (monthlyDonut) {
+        monthlyDonut.style.setProperty("--income-angle", incomeAngle);
+    }
+    if (incomeBar) incomeBar.style.width = `${(income / maxValue) * 100}%`;
+    if (expenseBar) expenseBar.style.width = `${(expense / maxValue) * 100}%`;
+    updateCategoryChart(monthlyTransactions);
+}
+
+function buildGoalItem(category, goalAmount, spentAmount) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "soft-card rounded-[1.2rem] p-4";
+
+    const header = document.createElement("div");
+    header.className = "flex items-center justify-between gap-4";
+    header.appendChild(createTextElement("strong", "font-outfit text-sm", getCategoryLabel(category)));
+    header.appendChild(createTextElement("span", "text-xs muted-label", `Meta ${formatBRL(goalAmount)}`));
+
+    const remaining = goalAmount - spentAmount;
+    const exceeded = remaining < 0;
+    const info = createTextElement(
+        "p",
+        `mt-2 text-sm ${exceeded ? "expense-text" : "muted-label"}`,
+        exceeded ? `Excedido em ${formatBRL(Math.abs(remaining))}` : `Restante ${formatBRL(remaining)}`
+    );
+
+    const progressTrack = document.createElement("div");
+    progressTrack.className = "goal-track mt-3";
+
+    const progressBar = document.createElement("div");
+    progressBar.className = `goal-bar ${exceeded ? "goal-bar-danger" : "goal-bar-safe"}`;
+    progressBar.style.width = `${Math.min((spentAmount / Math.max(goalAmount, 1)) * 100, 100)}%`;
+    progressTrack.appendChild(progressBar);
+
+    const footer = createTextElement("p", "mt-2 text-xs muted-label", `Gasto no mês: ${formatBRL(spentAmount)}`);
+
+    wrapper.appendChild(header);
+    wrapper.appendChild(info);
+    wrapper.appendChild(progressTrack);
+    wrapper.appendChild(footer);
+    return wrapper;
+}
+
+function updateGoalsUI(monthlyTransactions) {
+    const goalsList = document.getElementById("goalsList");
+    if (!goalsList) return;
+
+    goalsList.innerHTML = "";
+    const entries = Object.entries(window.appState.data.goals || {}).filter(([, amount]) => Number(amount) > 0);
+
+    if (entries.length === 0) {
+        goalsList.appendChild(createTextElement("p", "text-sm muted-label", "Defina metas mensais para acompanhar seus limites por categoria."));
+        return;
+    }
+
+    entries.forEach(([category, amount]) => {
+        const spentAmount = monthlyTransactions
+            .filter((transaction) => transaction.type === "expense" && transaction.category === category)
+            .reduce((sum, transaction) => sum + transaction.amount, 0);
+
+        goalsList.appendChild(buildGoalItem(category, Number(amount), spentAmount));
+    });
+}
+
+function updateEmptyState(filteredTransactions, allTransactions) {
+    const title = document.getElementById("emptyStateTitle");
+    const text = document.getElementById("emptyStateText");
+    if (!title || !text) return;
+
+    if (allTransactions.length === 0) {
+        title.textContent = "Nenhum registro ainda.";
+        text.textContent = "Adicione sua primeira movimentação para começar a acompanhar o saldo.";
+        return;
+    }
+
+    if (filteredTransactions.length === 0) {
+        title.textContent = "Nenhum resultado para os filtros.";
+        text.textContent = "Tente limpar os filtros ou escolher outro período/categoria.";
+    }
+}
+
+function clearFilters() {
+    const searchInput = document.getElementById("searchInput");
+    const filterCategory = document.getElementById("filterCategory");
+    const filterMonth = document.getElementById("filterMonth");
+    const filterType = document.getElementById("filterType");
+
+    if (searchInput) searchInput.value = "";
+    if (filterCategory) filterCategory.value = "all";
+    if (filterMonth) filterMonth.value = "";
+    if (filterType) filterType.value = "all";
+    updateUIFromState();
 }
 
 function updateUIFromState() {
@@ -371,12 +717,15 @@ function updateUIFromState() {
     const activeId = window.appState.activeAccountId;
     const accountData = data.accounts[activeId];
     const transactions = accountData.transactions;
+    const filteredTransactions = getFilteredTransactions(transactions);
+    const monthlyTransactions = getMonthlyTransactions(transactions);
 
     document.getElementById("userNameDisplay").innerText = data.userName;
     document.getElementById("accountLabel").innerText = `Conta ${accountData.name}`;
 
     const list = document.getElementById("transactionList");
     const empty = document.getElementById("emptyState");
+    const historySummary = document.getElementById("historySummary");
     list.innerHTML = "";
 
     let balance = 0;
@@ -393,23 +742,48 @@ function updateUIFromState() {
         }
     });
 
-    if (transactions.length === 0) {
+    if (filteredTransactions.length === 0) {
         empty.classList.remove("hidden");
+        updateEmptyState(filteredTransactions, transactions);
     } else {
         empty.classList.add("hidden");
-        transactions.slice().reverse().forEach((transaction) => list.appendChild(renderTransactionItem(transaction)));
+        filteredTransactions.slice().reverse().forEach((transaction) => list.appendChild(renderTransactionItem(transaction)));
+    }
+
+    if (historySummary) {
+        historySummary.textContent = buildHistorySummary(filteredTransactions);
     }
 
     document.getElementById("totalBalance").innerText = formatBRL(balance);
     document.getElementById("incomeTotal").innerText = formatBRL(income);
     document.getElementById("expenseTotal").innerText = formatBRL(expense);
+    updateChart(monthlyTransactions);
+    updateGoalsUI(monthlyTransactions);
     refreshIcons();
 }
+
+window.editTx = (id) => {
+    const activeId = window.appState.activeAccountId;
+    const transaction = window.appState.data.accounts[activeId].transactions.find((item) => item.id === id);
+    if (!transaction) return;
+
+    document.getElementById("editingTransactionId").value = String(transaction.id);
+    document.getElementById("desc").value = transaction.desc;
+    document.getElementById("amount").value = String(transaction.amount);
+    document.getElementById("type").value = transaction.type;
+    document.getElementById("category").value = transaction.category;
+    document.getElementById("transactionDate").value = toInputDateValue(transaction.date);
+    setFormMode(true);
+    document.getElementById("desc")?.focus();
+};
 
 window.deleteTx = async (id) => {
     const activeId = window.appState.activeAccountId;
     window.appState.data.accounts[activeId].transactions = window.appState.data.accounts[activeId].transactions.filter((transaction) => transaction.id !== id);
     await saveToCloud();
+    if (document.getElementById("editingTransactionId")?.value === String(id)) {
+        resetTransactionForm();
+    }
     updateUIFromState();
 };
 
@@ -429,8 +803,10 @@ function attachFormHandler() {
         event.preventDefault();
 
         const activeId = window.appState.activeAccountId;
+        const editingId = document.getElementById("editingTransactionId").value;
         const description = document.getElementById("desc").value.trim();
         const amount = parseFloat(document.getElementById("amount").value);
+        const transactionDate = document.getElementById("transactionDate").value || getTodayInputValue();
 
         if (!description) {
             showToast("Digite uma descrição para o registro.");
@@ -443,24 +819,67 @@ function attachFormHandler() {
         }
 
         const transaction = {
-            id: Date.now(),
+            id: editingId ? Number(editingId) : Date.now(),
             desc: description,
             amount,
             type: document.getElementById("type").value,
-            date: new Date().toLocaleDateString("pt-BR")
+            category: document.getElementById("category").value,
+            date: transactionDate
         };
 
-        window.appState.data.accounts[activeId].transactions.push(transaction);
+        if (editingId) {
+            window.appState.data.accounts[activeId].transactions = window.appState.data.accounts[activeId].transactions.map((item) => (
+                item.id === Number(editingId) ? transaction : item
+            ));
+        } else {
+            window.appState.data.accounts[activeId].transactions.push(transaction);
+        }
+
         await saveToCloud();
-        financeForm.reset();
+        resetTransactionForm();
         updateUIFromState();
+        showToast(editingId ? "Registro atualizado com sucesso." : "Registro criado com sucesso.");
+    });
+
+    document.getElementById("cancelEditButton")?.addEventListener("click", resetTransactionForm);
+}
+
+function attachFilterHandlers() {
+    document.getElementById("searchInput")?.addEventListener("input", updateUIFromState);
+    document.getElementById("filterCategory")?.addEventListener("change", updateUIFromState);
+    document.getElementById("filterMonth")?.addEventListener("change", updateUIFromState);
+    document.getElementById("filterType")?.addEventListener("change", updateUIFromState);
+    document.getElementById("clearFiltersButton")?.addEventListener("click", clearFilters);
+}
+
+function attachGoalHandler() {
+    document.getElementById("goalForm")?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const goalCategory = document.getElementById("goalCategory")?.value;
+        const goalAmount = parseFloat(document.getElementById("goalAmount")?.value || "0");
+
+        if (!goalCategory) return;
+        if (!Number.isFinite(goalAmount) || goalAmount < 0) {
+            showToast("Digite um valor de meta válido.");
+            return;
+        }
+
+        window.appState.data.goals[goalCategory] = goalAmount;
+        await saveToCloud();
+        document.getElementById("goalAmount").value = "";
+        updateUIFromState();
+        showToast("Meta salva com sucesso.");
     });
 }
 
 async function init() {
     updateStorageModeBadge();
     attachFormHandler();
+    attachFilterHandlers();
+    attachGoalHandler();
     refreshIcons();
+    resetTransactionForm();
 
     if (!firebaseEnabled) {
         await startOfflineMode();
