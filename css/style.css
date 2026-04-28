@@ -83,6 +83,18 @@ body::after {
     position: relative;
 }
 
+/* Painel principal: fundo mais opaco para os orbs do body não “vazarem” através do vidro */
+#main-app .glass-card {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 253, 247, 0.9)),
+        var(--panel-strong);
+    border-color: rgba(255, 255, 255, 0.92);
+}
+
+#main-app .chart-card {
+    background: rgba(255, 255, 252, 0.9);
+}
+
 .soft-card {
     background:
         linear-gradient(180deg, rgba(255, 254, 250, 0.95), rgba(251, 246, 232, 0.85));
@@ -311,16 +323,6 @@ body::after {
     overflow: hidden;
 }
 
-.metric-surface::after {
-    content: "";
-    position: absolute;
-    inset: auto -12% -48% auto;
-    width: 7rem;
-    height: 7rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.34);
-}
-
 .chart-legend {
     display: flex;
     flex-wrap: wrap;
@@ -407,6 +409,18 @@ body::after {
 .category-chart-item {
     display: grid;
     gap: 0.6rem;
+    min-width: 0;
+}
+
+#main-app .category-chart-item > .flex {
+    min-width: 0;
+}
+
+#main-app .category-chart-item > .flex > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .category-chart-track {
@@ -443,6 +457,53 @@ body::after {
 
 .goal-bar-danger {
     background: linear-gradient(90deg, rgba(236, 225, 195, 0.95), var(--danger));
+}
+
+@media (min-width: 1280px) {
+    .auth-shell {
+        max-width: 1240px;
+        gap: 2.75rem;
+        grid-template-columns: minmax(0, 1.15fr) minmax(340px, 480px);
+    }
+
+    .auth-promo {
+        padding: 3.25rem 3.5rem;
+        min-height: 560px;
+    }
+}
+
+@media (min-width: 1536px) {
+    .auth-shell {
+        max-width: 1380px;
+        gap: 3rem;
+        grid-template-columns: minmax(0, 1.2fr) minmax(360px, 500px);
+    }
+
+    .auth-promo {
+        padding: 3.5rem 4rem;
+        min-height: 580px;
+    }
+
+    .chart-donut {
+        width: 13rem;
+        height: 13rem;
+        padding: 1rem;
+    }
+
+    .chart-donut-value {
+        font-size: 1.4rem;
+    }
+}
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+    .chart-donut {
+        width: 12.25rem;
+        height: 12.25rem;
+    }
+
+    .chart-donut-value {
+        font-size: 1.32rem;
+    }
 }
 
 @media (max-width: 900px) {
