@@ -3,11 +3,13 @@ import {
     createUserWithEmailAndPassword,
     getAuth,
     onAuthStateChanged,
+    sendPasswordResetEmail,
     signInWithEmailAndPassword,
     signOut
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { hasLocalFirebaseConfig, localFirebaseConfig } from "./firebase-config.js";
+import { shiftMonth, summarizeMonth, compareMonths, categoryComparison, lastMonthsSeries } from "./monthly-logic.js";
 
 const STORAGE_KEY = "financas-pro-local-state";
 const injectedFirebaseConfig = typeof globalThis.__firebase_config !== "undefined" ? JSON.parse(globalThis.__firebase_config) : null;
@@ -41,8 +43,25 @@ const defaultState = {
 window.appState = {
     isLoggedIn: false,
     activeAccountId: "conta1",
+    selectedMonth: null, // "AAAA-MM"; null = mês atual (definido no primeiro uso)
     data: structuredClone(defaultState)
 };
+
+function getCurrentMonthValue() {
+    return getTodayInputValue().slice(0, 7);
+}
+
+function getSelectedMonth() {
+    if (!window.appState.selectedMonth) {
+        window.appState.selectedMonth = getCurrentMonthValue();
+    }
+    return window.appState.selectedMonth;
+}
+
+function setSelectedMonth(monthValue) {
+    window.appState.selectedMonth = monthValue;
+    updateUIFromState();
+}
 
 function cloneDefaultState() {
     return structuredClone(defaultState);
@@ -78,12 +97,16 @@ function getMonthLabel(monthValue) {
 }
 
 function getMonthlyTransactions(transactions) {
-    const monthValue = document.getElementById("filterMonth")?.value || getTodayInputValue().slice(0, 7);
+    const monthValue = getSelectedMonth();
     return transactions.filter((transaction) => transaction.date.startsWith(monthValue));
 }
 
 function getTodayInputValue() {
-    return new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 }
 
 function toInputDateValue(value) {
@@ -151,7 +174,7 @@ function getUserDocRef() {
 function updateStorageModeBadge() {
     const badge = document.getElementById("storageModeBadge");
     if (!badge) return;
-    badge.innerText = firebaseEnabled ? "Salvo na nuvem" : "Configure o Firebase";
+    badge.innerText = firebaseEnabled ? "Dados sincronizados" : "Acesso indisponível";
 }
 
 function clearSensitiveInputs() {
@@ -265,18 +288,18 @@ function getFirebaseErrorMessage(error) {
     case "auth/network-request-failed":
         return "Falha de rede. Verifique sua conexão.";
     case "permission-denied":
-        return "O Firestore negou acesso. Revise as regras do banco.";
+        return "Não foi possível acessar seus dados agora. Tente novamente em instantes.";
     case "unavailable":
-        return "O Firebase está indisponível no momento.";
+        return "O serviço está indisponível no momento. Tente novamente em instantes.";
     default:
-        return error?.message || "Ocorreu um erro inesperado no Firebase.";
+        return "Ocorreu um erro inesperado. Tente novamente.";
     }
 }
 
 async function startOfflineMode() {
     await loadFromLocal();
     updateStorageModeBadge();
-    setAuthNotice("Preencha o arquivo js/firebase-config.js com as credenciais do seu projeto Firebase para ativar o login real.");
+    setAuthNotice("O acesso está indisponível no momento. Tente novamente mais tarde.");
     showScreen("register-screen");
 }
 
@@ -335,7 +358,7 @@ async function enterApp() {
 
 window.showLoginScreen = () => {
     clearSensitiveInputs();
-    setAuthNotice("Entre com o email e a senha do seu projeto.");
+    setAuthNotice("Entre com seu email e senha.");
     showScreen("login-screen");
 };
 
@@ -347,7 +370,7 @@ window.showRegisterScreen = () => {
 
 window.handleRegister = async () => {
     if (!firebaseEnabled) {
-        showToast("Configure o Firebase antes de criar contas.");
+        showToast("O acesso está indisponível no momento. Tente novamente mais tarde.");
         return;
     }
 
@@ -389,7 +412,7 @@ window.handleRegister = async () => {
 
 window.handleLogin = async () => {
     if (!firebaseEnabled) {
-        showToast("Configure o Firebase antes de usar o login.");
+        showToast("O acesso está indisponível no momento. Tente novamente mais tarde.");
         return;
     }
 
@@ -407,6 +430,40 @@ window.handleLogin = async () => {
         console.error("Erro no login:", error);
         showToast(getFirebaseErrorMessage(error));
     }
+};
+
+window.handleForgotPassword = async () => {
+    const email = document.getElementById("loginEmail")?.value.trim() || "";
+    const neutralMessage = "Se o email estiver cadastrado, você receberá um link para redefinir a senha.";
+
+    if (!email) {
+        showToast("Digite seu email no campo acima para recuperar a senha.");
+        document.getElementById("loginEmail")?.focus();
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("O email informado é inválido. Confira e tente de novo.");
+        document.getElementById("loginEmail")?.focus();
+        return;
+    }
+
+    if (!firebaseEnabled) {
+        showToast("O acesso está indisponível no momento. Tente novamente mais tarde.");
+        return;
+    }
+
+    try {
+        await sendPasswordResetEmail(auth, email);
+    } catch (error) {
+        console.error("Erro ao pedir redefinição de senha:", error);
+        if (error?.code === "auth/invalid-email") {
+            showToast("O email informado é inválido. Confira e tente de novo.");
+            return;
+        }
+        // Mensagem neutra também em erro: não revela se o email tem conta.
+    }
+    showToast(neutralMessage);
 };
 
 window.handleLogout = async () => {
@@ -590,7 +647,7 @@ function updateCategoryChart(monthlyTransactions) {
 }
 
 function updateChart(monthlyTransactions) {
-    const monthValue = document.getElementById("filterMonth")?.value || getTodayInputValue().slice(0, 7);
+    const monthValue = getSelectedMonth();
     const chartMonthLabel = document.getElementById("chartMonthLabel");
     const monthlyIncome = document.getElementById("monthlyIncome");
     const monthlyExpense = document.getElementById("monthlyExpense");
@@ -625,6 +682,190 @@ function updateChart(monthlyTransactions) {
     if (incomeBar) incomeBar.style.width = `${(income / maxValue) * 100}%`;
     if (expenseBar) expenseBar.style.width = `${(expense / maxValue) * 100}%`;
     updateCategoryChart(monthlyTransactions);
+}
+
+// ---- Comparativo mensal ----
+
+function formatSignedBRL(value) {
+    const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+    return `${sign}${formatBRL(Math.abs(value))}`;
+}
+
+function formatVariation(variation) {
+    if (variation.pct === null) {
+        return `${formatSignedBRL(variation.delta)} (novo)`;
+    }
+    const pctText = `${variation.pct > 0 ? "+" : variation.pct < 0 ? "−" : ""}${Math.abs(variation.pct).toFixed(1).replace(".", ",")}%`;
+    return `${formatSignedBRL(variation.delta)} (${pctText})`;
+}
+
+// "goodWhenUp": receitas/saldo subindo é bom; despesas subindo é ruim.
+function variationPresentation(variation, goodWhenUp) {
+    if (variation.delta === 0) {
+        return { arrow: "→", className: "variation-flat", label: "sem mudança" };
+    }
+    const wentUp = variation.delta > 0;
+    const isGood = wentUp === goodWhenUp;
+    return {
+        arrow: wentUp ? "▲" : "▼",
+        className: isGood ? "variation-good" : "variation-bad",
+        label: wentUp ? "aumentou" : "diminuiu"
+    };
+}
+
+function buildComparisonCard(title, variation, goodWhenUp, previousMonthLabel) {
+    const presentation = variationPresentation(variation, goodWhenUp);
+    const card = document.createElement("div");
+    card.className = "soft-card min-w-0 rounded-[1.3rem] p-4 metric-surface";
+
+    card.appendChild(createTextElement("p", "text-[10px] font-bold uppercase tracking-[0.24em] muted-label", title));
+    card.appendChild(createTextElement("strong", "mt-2 block font-outfit text-lg", formatBRL(variation.current)));
+
+    const deltaLine = document.createElement("p");
+    deltaLine.className = `variation-line mt-1 text-sm font-bold ${presentation.className}`;
+    deltaLine.textContent = `${presentation.arrow} ${formatVariation(variation)}`;
+    deltaLine.setAttribute("aria-label", `${title} ${presentation.label} ${formatVariation(variation)} em relação ao mês anterior`);
+    card.appendChild(deltaLine);
+
+    card.appendChild(createTextElement("p", "mt-1 text-[11px] muted-label", `antes: ${formatBRL(variation.previous)} (${previousMonthLabel})`));
+    return card;
+}
+
+function buildCategoryComparisonItem(row) {
+    const presentation = variationPresentation(row, false);
+    const item = document.createElement("div");
+    item.className = "category-comparison-item";
+
+    const header = document.createElement("div");
+    header.className = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1";
+    header.appendChild(createTextElement("span", "text-sm font-semibold", getCategoryLabel(row.category)));
+    header.appendChild(createTextElement("span", "text-sm font-bold", formatBRL(row.current)));
+    item.appendChild(header);
+
+    const detail = document.createElement("div");
+    detail.className = "mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1";
+    detail.appendChild(createTextElement("span", "text-[11px] muted-label", `mês anterior: ${formatBRL(row.previous)}`));
+    const delta = createTextElement("span", `text-xs font-bold ${presentation.className}`, `${presentation.arrow} ${formatVariation(row)}`);
+    delta.setAttribute("aria-label", `${getCategoryLabel(row.category)} ${presentation.label} ${formatVariation(row)} em relação ao mês anterior`);
+    detail.appendChild(delta);
+    item.appendChild(detail);
+
+    return item;
+}
+
+function buildSixMonthsChart(transactions, selectedMonth) {
+    const container = document.getElementById("sixMonthsChart");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const series = lastMonthsSeries(transactions, selectedMonth, 6);
+    const maxValue = Math.max(...series.flatMap((month) => [month.income, month.expense]), 1);
+    const shortMonth = (monthValue) => {
+        const [year, month] = monthValue.split("-").map(Number);
+        return new Date(year, month - 1, 1)
+            .toLocaleDateString("pt-BR", { month: "short" })
+            .replace(".", "");
+    };
+
+    series.forEach((month) => {
+        const column = document.createElement("button");
+        column.type = "button";
+        column.className = `six-months-column${month.month === selectedMonth ? " six-months-column-selected" : ""}`;
+        column.title = `${getMonthLabel(month.month)}: receitas ${formatBRL(month.income)}, despesas ${formatBRL(month.expense)}`;
+        column.setAttribute("aria-label", `Ver resumo de ${getMonthLabel(month.month)}`);
+        column.addEventListener("click", () => setSelectedMonth(month.month));
+
+        const bars = document.createElement("span");
+        bars.className = "six-months-bars";
+
+        const incomeBar = document.createElement("span");
+        incomeBar.className = "six-months-bar income-bar";
+        incomeBar.style.height = `${Math.max((month.income / maxValue) * 100, month.income > 0 ? 3 : 0)}%`;
+
+        const expenseBar = document.createElement("span");
+        expenseBar.className = "six-months-bar expense-bar";
+        expenseBar.style.height = `${Math.max((month.expense / maxValue) * 100, month.expense > 0 ? 3 : 0)}%`;
+
+        bars.appendChild(incomeBar);
+        bars.appendChild(expenseBar);
+        column.appendChild(bars);
+        column.appendChild(createTextElement("span", "six-months-label", shortMonth(month.month)));
+        container.appendChild(column);
+    });
+}
+
+function updateComparisonUI(transactions) {
+    const selectedMonth = getSelectedMonth();
+    const comparison = compareMonths(transactions, selectedMonth);
+    const previousLabel = getMonthLabel(comparison.previousMonth);
+    const selectedLabel = getMonthLabel(selectedMonth);
+
+    const subtitle = document.getElementById("comparisonSubtitle");
+    if (subtitle) {
+        subtitle.textContent = `${selectedLabel} comparado a ${previousLabel}, na conta selecionada.`;
+    }
+    const monthLabel = document.getElementById("comparisonMonthLabel");
+    if (monthLabel) monthLabel.textContent = selectedLabel;
+
+    const totals = document.getElementById("comparisonTotals");
+    if (totals) {
+        totals.innerHTML = "";
+        if (comparison.current.count === 0 && comparison.previous.count === 0) {
+            totals.appendChild(createTextElement(
+                "p",
+                "text-sm muted-label min-[520px]:col-span-3",
+                `Sem lançamentos em ${selectedLabel} nem em ${previousLabel} nesta conta. Registre uma movimentação ou navegue para outro mês.`
+            ));
+        } else {
+            totals.appendChild(buildComparisonCard("Receitas", comparison.income, true, previousLabel));
+            totals.appendChild(buildComparisonCard("Despesas", comparison.expense, false, previousLabel));
+            totals.appendChild(buildComparisonCard("Saldo do mês", comparison.net, true, previousLabel));
+        }
+    }
+
+    const categoryContainer = document.getElementById("categoryComparison");
+    if (categoryContainer) {
+        categoryContainer.innerHTML = "";
+        const rows = categoryComparison(transactions, selectedMonth);
+        if (rows.length === 0) {
+            categoryContainer.appendChild(createTextElement(
+                "p",
+                "text-sm muted-label",
+                "Sem despesas nos dois meses para comparar por categoria."
+            ));
+        } else {
+            rows.forEach((row) => categoryContainer.appendChild(buildCategoryComparisonItem(row)));
+        }
+    }
+
+    buildSixMonthsChart(transactions, selectedMonth);
+
+    // Seletor de mês: não avança além do mês atual.
+    const nextButton = document.getElementById("nextMonthButton");
+    if (nextButton) {
+        const atCurrentMonth = selectedMonth >= getCurrentMonthValue();
+        nextButton.disabled = atCurrentMonth;
+        nextButton.classList.toggle("month-nav-btn-disabled", atCurrentMonth);
+    }
+    const todayButton = document.getElementById("currentMonthButton");
+    if (todayButton) {
+        todayButton.classList.toggle("hidden", selectedMonth === getCurrentMonthValue());
+    }
+}
+
+function attachMonthSelectorHandlers() {
+    document.getElementById("prevMonthButton")?.addEventListener("click", () => {
+        setSelectedMonth(shiftMonth(getSelectedMonth(), -1));
+    });
+    document.getElementById("nextMonthButton")?.addEventListener("click", () => {
+        const next = shiftMonth(getSelectedMonth(), 1);
+        if (next <= getCurrentMonthValue()) {
+            setSelectedMonth(next);
+        }
+    });
+    document.getElementById("currentMonthButton")?.addEventListener("click", () => {
+        setSelectedMonth(getCurrentMonthValue());
+    });
 }
 
 function buildGoalItem(category, goalAmount, spentAmount) {
@@ -755,10 +996,21 @@ function updateUIFromState() {
     }
 
     document.getElementById("totalBalance").innerText = formatBRL(balance);
-    document.getElementById("incomeTotal").innerText = formatBRL(income);
-    document.getElementById("expenseTotal").innerText = formatBRL(expense);
+
+    // Entradas/Saídas do topo acompanham o mês selecionado (o saldo acima
+    // continua sendo o saldo geral da conta).
+    const monthSummary = summarizeMonth(transactions, getSelectedMonth());
+    const periodText = `em ${getMonthLabel(getSelectedMonth())}`;
+    document.getElementById("incomeTotal").innerText = formatBRL(monthSummary.income);
+    document.getElementById("expenseTotal").innerText = formatBRL(monthSummary.expense);
+    const incomePeriodLabel = document.getElementById("incomePeriodLabel");
+    if (incomePeriodLabel) incomePeriodLabel.textContent = periodText;
+    const expensePeriodLabel = document.getElementById("expensePeriodLabel");
+    if (expensePeriodLabel) expensePeriodLabel.textContent = periodText;
+
     updateChart(monthlyTransactions);
     updateGoalsUI(monthlyTransactions);
+    updateComparisonUI(transactions);
     refreshIcons();
 }
 
@@ -779,22 +1031,43 @@ window.editTx = (id) => {
 
 window.deleteTx = async (id) => {
     const activeId = window.appState.activeAccountId;
-    window.appState.data.accounts[activeId].transactions = window.appState.data.accounts[activeId].transactions.filter((transaction) => transaction.id !== id);
+    const transaction = window.appState.data.accounts[activeId].transactions.find((item) => item.id === id);
+    if (!transaction) return;
+
+    const confirmed = confirm(`Excluir o lançamento "${transaction.desc}" de ${formatBRL(transaction.amount)}? Essa ação não pode ser desfeita.`);
+    if (!confirmed) return;
+
+    window.appState.data.accounts[activeId].transactions = window.appState.data.accounts[activeId].transactions.filter((item) => item.id !== id);
     await saveToCloud();
     if (document.getElementById("editingTransactionId")?.value === String(id)) {
         resetTransactionForm();
     }
     updateUIFromState();
+    showToast("Lançamento excluído.");
 };
 
 window.clearCurrentAccount = async () => {
-    const shouldClear = confirm("Deseja apagar o histórico desta conta?");
-    if (!shouldClear) return;
-
     const activeId = window.appState.activeAccountId;
-    window.appState.data.accounts[activeId].transactions = [];
+    const accountData = window.appState.data.accounts[activeId];
+    const count = accountData.transactions.length;
+
+    if (count === 0) {
+        showToast("Esta conta já está sem lançamentos.");
+        return;
+    }
+
+    const typed = prompt(`Isso apaga TODOS os ${count} lançamento(s) da conta ${accountData.name}, sem desfazer. Para confirmar, digite LIMPAR:`);
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== "LIMPAR") {
+        showToast("Limpeza cancelada: a palavra de confirmação não confere.");
+        return;
+    }
+
+    accountData.transactions = [];
     await saveToCloud();
+    resetTransactionForm();
     updateUIFromState();
+    showToast("Histórico da conta apagado.");
 };
 
 function attachFormHandler() {
@@ -878,6 +1151,7 @@ async function init() {
     attachFormHandler();
     attachFilterHandlers();
     attachGoalHandler();
+    attachMonthSelectorHandlers();
     refreshIcons();
     resetTransactionForm();
 
@@ -889,7 +1163,7 @@ async function init() {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
             window.appState.isLoggedIn = false;
-            setAuthNotice("Entre com o email e a senha do seu projeto.");
+            setAuthNotice("Entre com seu email e senha.");
             showScreen("login-screen");
             return;
         }

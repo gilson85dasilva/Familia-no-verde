@@ -721,3 +721,219 @@ body::after {
         transform: translateY(0);
     }
 }
+
+/* ===== Família no Verde — Fase 1 ===== */
+/* Logo da marca (fundo creme da imagem combina com o cartão) */
+.brand-logo {
+    display: block;
+    height: auto;
+    border-radius: 1.25rem;
+}
+
+/* Login/cadastro centralizados verticalmente no desktop e no celular.
+   As telas usam .hidden para alternar; sem isto o align-items não tinha efeito. */
+#login-screen:not(.hidden),
+#register-screen:not(.hidden) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+}
+
+/* Nada cortado: filhos de grid/flex podem encolher abaixo do conteúdo */
+#main-app .grid > *,
+#main-app .flex > * {
+    min-width: 0;
+}
+
+.field {
+    min-width: 0;
+    max-width: 100%;
+}
+
+select.field {
+    text-overflow: ellipsis;
+}
+
+.metric-surface strong,
+.chart-donut-value {
+    overflow-wrap: anywhere;
+}
+
+.chart-legend-item {
+    white-space: nowrap;
+}
+
+/* Editar/excluir sempre visíveis (antes só no hover, invisíveis no toque) */
+.transaction-action-btn {
+    opacity: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 252, 245, 0.7);
+    border: 1px solid rgba(19, 71, 77, 0.08);
+}
+
+.transaction-action-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Donut menor em telas intermediárias para o resumo respirar */
+@media (max-width: 1100px) {
+    .chart-donut {
+        width: 9.5rem;
+        height: 9.5rem;
+    }
+}
+
+/* ---- Comparativo mensal ---- */
+.month-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.month-selector-label {
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.month-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--stroke-strong);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--primary-strong);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.month-nav-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.month-nav-btn-disabled,
+.month-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.month-today-btn {
+    border-radius: 999px;
+    border: 1px solid var(--stroke-strong);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--primary-strong);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.42rem 0.75rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.month-today-btn:hover {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.variation-good {
+    color: var(--primary);
+}
+
+.variation-bad {
+    color: var(--danger);
+}
+
+.variation-flat {
+    color: var(--text-soft);
+}
+
+.variation-line {
+    overflow-wrap: anywhere;
+}
+
+.category-comparison-item {
+    min-width: 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--stroke);
+}
+
+.category-comparison-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.six-months-chart {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+    align-items: end;
+}
+
+.six-months-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.45rem 0.15rem 0.35rem;
+    border-radius: 0.9rem;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.six-months-column:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.six-months-column-selected {
+    background: rgba(156, 201, 194, 0.28);
+    border-color: var(--stroke-strong);
+}
+
+.six-months-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 7rem;
+}
+
+.six-months-bar {
+    display: block;
+    width: min(0.85rem, 38%);
+    min-height: 0;
+    border-radius: 0.35rem 0.35rem 0 0;
+}
+
+.six-months-bar.income-bar {
+    background: linear-gradient(180deg, rgba(142, 189, 182, 0.9), var(--primary));
+}
+
+.six-months-bar.expense-bar {
+    background: linear-gradient(180deg, rgba(236, 225, 195, 0.95), var(--danger));
+}
+
+.six-months-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    color: var(--text-soft);
+}
+
+.six-months-column-selected .six-months-label {
+    color: var(--primary-strong);
+}

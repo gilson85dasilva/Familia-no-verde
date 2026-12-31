@@ -1,7 +1,7 @@
 {
-  "name": "Finanças Pro",
-  "short_name": "Finanças Pro",
-  "description": "Painel financeiro pessoal com visual moderno, acesso protegido e suporte local ou em nuvem.",
+  "name": "Família no Verde",
+  "short_name": "Família no Verde",
+  "description": "As contas da casa, no verde. Organize entradas, despesas, metas e saldo da família.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fcfef5",
@@ -9,9 +9,9 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "assets/icone-familia-no-verde.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

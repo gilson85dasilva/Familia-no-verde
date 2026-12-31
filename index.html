@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#d6e6c3">
-    <meta name="description" content="Finanças Pro: painel financeiro pessoal com visual moderno, autenticação por email e senha e suporte local ou em nuvem.">
+    <meta name="description" content="Família no Verde: as contas da casa, no verde. Organize entradas, despesas, metas e saldo da família.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta property="og:title" content="Finanças Pro">
-    <meta property="og:description" content="Organize entradas, despesas e saldo em um painel financeiro limpo e moderno.">
+    <meta property="og:title" content="Família no Verde">
+    <meta property="og:description" content="As contas da casa, no verde. Organize entradas, despesas e saldo em um painel limpo e moderno.">
+    <meta property="og:image" content="assets/logo-familia-no-verde.png">
     <meta property="og:type" content="website">
-    <title>Familia Pro | Finanças</title>
-    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <title>Família no Verde | Finanças da casa</title>
+    <link rel="icon" type="image/png" href="assets/icone-familia-no-verde.png">
+    <link rel="apple-touch-icon" href="assets/icone-familia-no-verde.png">
     <link rel="manifest" href="manifest.webmanifest">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -22,12 +24,9 @@
 <body class="min-h-screen">
     <div id="boot-screen" class="screen min-h-screen flex items-center justify-center p-6">
         <div class="soft-card w-full max-w-md rounded-[2.5rem] p-10 text-center">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl text-white shadow-lg brand-gradient">
-                <i data-lucide="wallet" class="h-8 w-8"></i>
-            </div>
+            <img src="assets/logo-familia-no-verde.png" alt="Família no Verde" class="brand-logo mx-auto w-full max-w-[280px]">
             <p class="mt-6 text-[10px] font-bold uppercase tracking-[0.3em] muted-label">Carregando</p>
-            <h1 class="mt-3 font-outfit text-3xl font-bold">Família Pro | Finanças</h1>
-            <p class="mt-3 text-sm muted-label">Preparando seu painel financeiro com segurança e visual moderno.</p>
+            <p class="mt-3 text-sm muted-label">Preparando as contas da casa, no verde.</p>
         </div>
     </div>
 
@@ -41,7 +40,7 @@
             <section class="auth-promo text-white">
                 <span class="section-badge bg-white/10 text-white border-white/10">
                     <i data-lucide="leaf" class="h-4 w-4"></i>
-                    Finanças leves
+                    As contas da casa, no verde.
                 </span>
                 <h1 class="mt-8 max-w-xl font-outfit text-4xl font-bold leading-tight md:text-5xl xl:max-w-2xl xl:text-6xl">Organize sua vida financeira com um visual limpo, claro e moderno.</h1>
                 <p class="mt-5 max-w-lg text-sm text-lime-50/80 md:text-base xl:max-w-xl xl:text-lg">Cadastre entradas, acompanhe despesas e tenha uma visão rápida do saldo sem depender de uma estrutura complexa.</p>
@@ -52,7 +51,7 @@
                     </div>
                     <div class="metric-chip rounded-[1.5rem] p-4">
                         <p class="text-[10px] uppercase tracking-[0.24em] text-lime-50/65">Modo</p>
-                        <strong class="mt-2 block font-outfit text-lg">Local + Nuvem</strong>
+                        <strong class="mt-2 block font-outfit text-lg">Salvo na sua conta</strong>
                     </div>
                     <div class="metric-chip rounded-[1.5rem] p-4">
                         <p class="text-[10px] uppercase tracking-[0.24em] text-lime-50/65">Acesso</p>
@@ -61,9 +60,7 @@
                 </div>
             </section>
             <div class="glass-card w-full max-w-md rounded-[2.5rem] p-10 text-center xl:max-w-lg xl:p-12">
-                <div class="brand-gradient mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-3xl text-white shadow-lg">
-                    <i data-lucide="sparkles" class="h-8 w-8"></i>
-                </div>
+                <img src="assets/logo-familia-no-verde.png" alt="Família no Verde — As contas da casa, no verde." class="brand-logo mx-auto mb-6 w-full max-w-[260px]">
                 <h2 class="mb-2 font-outfit text-2xl font-bold">Crie sua conta</h2>
                 <p class="mb-8 text-sm muted-label" data-auth-notice>Cadastre nome, email e senha para começar.</p>
 
@@ -95,23 +92,28 @@
                     Acesso seguro
                 </span>
                 <h1 class="mt-8 max-w-xl font-outfit text-4xl font-bold leading-tight md:text-5xl xl:max-w-2xl xl:text-6xl">Seu painel financeiro pronto para acompanhar saldo e movimentações.</h1>
-                <p class="mt-5 max-w-lg text-sm text-lime-50/80 md:text-base xl:max-w-xl xl:text-lg">Entre com seu email e senha para continuar. O layout foi pensado para leitura rápida e uso confortável em desktop e mobile.</p>
+                <p class="mt-5 max-w-lg text-sm text-lime-50/80 md:text-base xl:max-w-xl xl:text-lg">Entre com seu email e senha para continuar. Seus dados ficam salvos na sua conta e sincronizam entre os seus aparelhos.</p>
             </section>
-            <div class="glass-card w-full max-w-sm rounded-[2.5rem] p-10 text-center xl:max-w-md xl:p-12">
-                <div class="brand-gradient mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-white">
-                    <i data-lucide="lock" class="h-6 w-6"></i>
-                </div>
-                <h2 class="mb-6 font-outfit text-xl font-bold">Olá novamente!</h2>
-                <p class="mb-8 text-xs font-bold uppercase tracking-widest muted-label" data-auth-notice>Entre com email e senha</p>
+            <div class="glass-card w-full max-w-md rounded-[2.5rem] p-10 text-center xl:max-w-lg xl:p-12">
+                <img src="assets/logo-familia-no-verde.png" alt="Família no Verde — As contas da casa, no verde." class="brand-logo mx-auto mb-6 w-full max-w-[260px]">
+                <h2 class="mb-2 font-outfit text-2xl font-bold">Olá novamente!</h2>
+                <p class="mb-8 text-sm muted-label" data-auth-notice>Entre com seu email e senha.</p>
 
-                <div class="space-y-4">
-                    <input type="email" id="loginEmail" placeholder="Email" class="field text-sm">
-                    <input type="password" id="loginPassword" placeholder="Senha" class="field text-sm">
+                <div class="space-y-4 text-left">
+                    <div>
+                        <label class="ml-2 text-[10px] font-bold uppercase muted-label" for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="voce@exemplo.com" class="field mt-1" autocomplete="email">
+                    </div>
+                    <div>
+                        <label class="ml-2 text-[10px] font-bold uppercase muted-label" for="loginPassword">Senha</label>
+                        <input type="password" id="loginPassword" placeholder="Sua senha" class="field mt-1" autocomplete="current-password">
+                    </div>
                 </div>
 
                 <button onclick="handleLogin()" class="primary-btn mt-8 w-full rounded-2xl py-4 font-bold text-white transition-all">Entrar</button>
+                <button type="button" onclick="handleForgotPassword()" class="mt-4 text-sm font-semibold text-[var(--primary-strong)] underline-offset-4 transition-all hover:underline">Esqueci minha senha</button>
                 <button onclick="showRegisterScreen()" class="mt-4 w-full rounded-2xl border border-[rgba(25,94,99,0.12)] bg-white/45 py-3 text-sm font-semibold text-[var(--text-main)] transition-all hover:bg-white/70">Criar conta</button>
-                <p class="mt-6 text-[10px] muted-label">Seus dados ficam protegidos na autenticação do Firebase e, quando disponível, sincronizados na nuvem.</p>
+                <p class="mt-6 text-xs muted-label">Seus dados ficam salvos na sua conta e sincronizam entre os seus aparelhos.</p>
             </div>
         </div>
     </div>
@@ -120,16 +122,14 @@
         <nav class="sticky top-0 z-40 w-full border-b border-[rgba(123,138,107,0.12)] bg-[rgba(252,254,245,0.76)] backdrop-blur-md">
             <div class="nav-shell mx-auto flex w-full max-w-5xl items-center justify-between px-4 sm:px-5 xl:max-w-6xl 2xl:max-w-7xl xl:px-8 2xl:px-10">
                 <div class="nav-brand flex items-center gap-2">
-                    <div class="brand-gradient flex h-8 w-8 items-center justify-center rounded-lg text-white">
-                        <i data-lucide="wallet" class="h-4 w-4"></i>
-                    </div>
+                    <img src="assets/icone-familia-no-verde.png" alt="" class="h-10 w-10 shrink-0 rounded-xl object-cover">
                     <div class="min-w-0">
-                        <h1 class="font-outfit text-lg font-bold xl:text-xl">Finanças<span style="color: var(--primary);">Pro</span></h1>
-                        <p class="nav-subtitle text-[10px] uppercase tracking-[0.24em] muted-label">Painel financeiro pessoal</p>
+                        <h1 class="font-outfit text-lg font-bold xl:text-xl">Família <span style="color: var(--primary);">no Verde</span></h1>
+                        <p class="nav-subtitle text-[10px] uppercase tracking-[0.24em] muted-label">As contas da casa, no verde.</p>
                     </div>
                 </div>
                 <div class="nav-actions flex items-center gap-3">
-                    <span id="storageModeBadge" class="rounded-full px-2.5 py-1 text-[9px] font-medium tracking-[0.18em] muted-label border border-[rgba(25,94,99,0.08)] bg-white/30">Modo local</span>
+                    <span id="storageModeBadge" class="rounded-full px-2.5 py-1 text-[9px] font-medium tracking-[0.18em] muted-label border border-[rgba(25,94,99,0.08)] bg-white/30">Dados sincronizados</span>
                     <span id="userNameDisplay" class="soft-card rounded-full px-3 py-1.5 text-xs font-bold">Usuário</span>
                     <button onclick="handleLogout()" class="icon-btn p-2 transition-colors" title="Sair">
                         <i data-lucide="log-out" class="h-4 w-4"></i>
@@ -146,7 +146,7 @@
                         Dashboard
                     </span>
                     <h2 class="mt-4 font-outfit text-3xl font-bold xl:text-4xl 2xl:text-[2.5rem]">Sua visão financeira do dia a dia</h2>
-                    <p class="mt-2 max-w-2xl muted-label xl:max-w-3xl xl:text-base">Cadastre movimentações rapidamente, acompanhe o impacto no saldo de cada conta e publique este app como site estático com experiência consistente.</p>
+                    <p class="mt-2 max-w-2xl muted-label xl:max-w-3xl xl:text-base">Cadastre movimentações rapidamente e acompanhe o impacto no saldo de cada conta — as contas da casa, no verde.</p>
                 </div>
             </section>
 
@@ -170,10 +170,12 @@
                         <div class="soft-card rounded-[1.6rem] p-5">
                             <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Entradas</p>
                             <strong id="incomeTotal" class="income-text mt-3 block font-outfit text-lg">R$ 0,00</strong>
+                            <p id="incomePeriodLabel" class="mt-1 text-[11px] muted-label">no mês selecionado</p>
                         </div>
                         <div class="soft-card rounded-[1.6rem] p-5">
                             <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Saídas</p>
                             <strong id="expenseTotal" class="expense-text mt-3 block font-outfit text-lg">R$ 0,00</strong>
+                            <p id="expensePeriodLabel" class="mt-1 text-[11px] muted-label">no mês selecionado</p>
                         </div>
                     </div>
 
@@ -212,15 +214,20 @@
 
                 <div class="min-w-0 md:col-span-8 xl:col-span-7 2xl:col-span-8">
                     <div class="mb-8 grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-8 2xl:gap-10">
-                        <section class="glass-card min-w-0 overflow-hidden rounded-[2rem] p-6 xl:p-8">
-                            <div class="flex items-center justify-between gap-4">
+                        <section class="glass-card min-w-0 rounded-[2rem] p-6 xl:p-8">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
                                 <div>
                                     <h3 class="font-outfit text-lg font-bold xl:text-xl">Resumo mensal</h3>
                                     <p class="mt-1 text-sm muted-label xl:text-[0.95rem]">Entradas e saídas do mês selecionado.</p>
                                 </div>
-                                <span id="chartMonthLabel" class="section-badge">Mês atual</span>
+                                <div class="month-selector" role="group" aria-label="Selecionar mês do resumo">
+                                    <button type="button" id="prevMonthButton" class="month-nav-btn" aria-label="Mês anterior" title="Mês anterior">‹</button>
+                                    <span id="chartMonthLabel" class="section-badge month-selector-label">Mês atual</span>
+                                    <button type="button" id="nextMonthButton" class="month-nav-btn" aria-label="Próximo mês" title="Próximo mês">›</button>
+                                    <button type="button" id="currentMonthButton" class="month-today-btn">Hoje</button>
+                                </div>
                             </div>
-                            <div class="mt-6 grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[220px,1fr] xl:grid-cols-[240px,1fr] 2xl:grid-cols-[260px,1fr]">
+                            <div class="mt-6 grid min-w-0 grid-cols-1 gap-5">
                                 <div class="chart-donut-shell min-w-0">
                                     <div id="monthlyDonut" class="chart-donut">
                                         <div class="chart-donut-core">
@@ -230,12 +237,12 @@
                                     </div>
                                 </div>
                                 <div class="min-w-0 space-y-4">
-                                    <div class="grid min-w-0 grid-cols-2 gap-4">
-                                        <div class="soft-card rounded-[1.3rem] p-4 metric-surface">
+                                    <div class="grid min-w-0 grid-cols-1 gap-4 min-[400px]:grid-cols-2">
+                                        <div class="soft-card min-w-0 rounded-[1.3rem] p-4 metric-surface">
                                             <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Receitas</p>
                                             <strong id="monthlyIncome" class="income-text mt-2 block font-outfit text-lg">R$ 0,00</strong>
                                         </div>
-                                        <div class="soft-card rounded-[1.3rem] p-4 metric-surface">
+                                        <div class="soft-card min-w-0 rounded-[1.3rem] p-4 metric-surface">
                                             <p class="text-[10px] font-bold uppercase tracking-[0.24em] muted-label">Despesas</p>
                                             <strong id="monthlyExpense" class="expense-text mt-2 block font-outfit text-lg">R$ 0,00</strong>
                                         </div>
@@ -271,13 +278,13 @@
                             </div>
                         </section>
 
-                        <section class="glass-card min-w-0 overflow-hidden rounded-[2rem] p-6 xl:p-8">
+                        <section class="glass-card min-w-0 rounded-[2rem] p-6 xl:p-8">
                             <div>
                                 <h3 class="font-outfit text-lg font-bold xl:text-xl">Metas por categoria</h3>
                                 <p class="mt-1 text-sm muted-label xl:text-[0.95rem]">Defina limites mensais para suas despesas.</p>
                             </div>
-                            <form id="goalForm" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 xl:gap-4">
-                                <select id="goalCategory" class="field text-sm">
+                            <form id="goalForm" class="mt-6 grid min-w-0 grid-cols-1 gap-3 min-[480px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-4">
+                                <select id="goalCategory" class="field min-w-0 text-sm" aria-label="Categoria da meta">
                                     <option value="alimentacao">Alimentação</option>
                                     <option value="moradia">Moradia</option>
                                     <option value="transporte">Transporte</option>
@@ -286,12 +293,52 @@
                                     <option value="educacao">Educação</option>
                                     <option value="outros">Outros</option>
                                 </select>
-                                <input type="number" id="goalAmount" min="0" step="0.01" placeholder="Meta mensal" class="field text-sm">
-                                <button type="submit" class="primary-btn rounded-xl px-4 py-3 text-sm font-bold text-white transition-all">Salvar meta</button>
+                                <input type="number" id="goalAmount" min="0" step="0.01" placeholder="Meta mensal" class="field min-w-0 text-sm" aria-label="Valor da meta mensal">
+                                <button type="submit" class="primary-btn rounded-xl px-4 py-3 text-sm font-bold text-white transition-all min-[480px]:col-span-2">Salvar meta</button>
                             </form>
                             <div id="goalsList" class="mt-5 space-y-3"></div>
                         </section>
                     </div>
+
+                    <section class="glass-card mb-8 min-w-0 rounded-[2rem] p-6 xl:p-8" aria-label="Comparativo mensal">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-outfit text-lg font-bold xl:text-xl">Comparativo mensal</h3>
+                                <p id="comparisonSubtitle" class="mt-1 text-sm muted-label xl:text-[0.95rem]">Mês selecionado comparado ao mês anterior.</p>
+                            </div>
+                            <span id="comparisonMonthLabel" class="section-badge">Mês atual</span>
+                        </div>
+
+                        <div id="comparisonTotals" class="mt-6 grid min-w-0 grid-cols-1 gap-4 min-[520px]:grid-cols-3"></div>
+
+                        <div class="mt-6 grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-8">
+                            <div class="chart-card min-w-0">
+                                <div class="flex items-center justify-between gap-3">
+                                    <h4 class="font-outfit text-sm font-bold">Despesas por categoria</h4>
+                                    <span class="text-[11px] muted-label">vs. mês anterior</span>
+                                </div>
+                                <div id="categoryComparison" class="mt-4 space-y-3"></div>
+                            </div>
+                            <div class="chart-card min-w-0">
+                                <div class="flex items-center justify-between gap-3">
+                                    <h4 class="font-outfit text-sm font-bold">Últimos 6 meses</h4>
+                                    <span class="text-[11px] muted-label">Receitas × despesas</span>
+                                </div>
+                                <div class="chart-legend mt-3">
+                                    <span class="chart-legend-item">
+                                        <span class="chart-legend-dot income-dot"></span>
+                                        Receitas
+                                    </span>
+                                    <span class="chart-legend-item">
+                                        <span class="chart-legend-dot expense-dot"></span>
+                                        Despesas
+                                    </span>
+                                </div>
+                                <div id="sixMonthsChart" class="six-months-chart mt-4"></div>
+                                <p class="mt-3 text-[11px] muted-label">Toque em um mês para ver o resumo dele.</p>
+                            </div>
+                        </div>
+                    </section>
 
                     <div class="glass-card min-h-[400px] min-w-0 rounded-[2rem] p-8 xl:min-h-[440px] xl:p-10 2xl:p-12">
                         <div class="history-header mb-6 flex items-center justify-between">
